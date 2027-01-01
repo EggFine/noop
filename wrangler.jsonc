@@ -2,7 +2,7 @@
 // `npm run build` (build.mjs) downloads the latest Zeno release into ./zeno: the Worker source and the web client.
 // Keep the bindings in step with backend/cloud/wrangler.toml (backend/test/deploy-cloudflare.spec.ts checks it).
 {
-  "name": "noop", // the name this Worker was made with: another one would be a second, empty Worker
+  "name": "zeno",
   "main": "zeno/cloud/src/index.ts",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
