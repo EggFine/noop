@@ -1,14 +1,14 @@
-// The Noop Worker, deployed by the "Deploy to Cloudflare" button.
-// `npm run build` (build.mjs) downloads the latest Noop release into ./noop: the Worker source and the web client.
+// The Zeno Worker, deployed by the "Deploy to Cloudflare" button.
+// `npm run build` (build.mjs) downloads the latest Zeno release into ./zeno: the Worker source and the web client.
 // Keep the bindings in step with backend/cloud/wrangler.toml (backend/test/deploy-cloudflare.spec.ts checks it).
 {
-  "name": "noop",
-  "main": "noop/cloud/src/index.ts",
+  "name": "noop", // the name this Worker was made with: another one would be a second, empty Worker
+  "main": "zeno/cloud/src/index.ts",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "assets": {
     "binding": "ASSETS",
-    "directory": "noop/app/dist/web/noop",
+    "directory": "zeno/app/dist/web/zeno",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/*.wasm", "/*.js", "/*.mjs", "/*.css", "/api/*", "/media/*", "/mcp", "/oauth/*", "/.well-known/*"]
   },

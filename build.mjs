@@ -1,13 +1,13 @@
-// Downloads the Noop release this Worker runs: the Worker source (cloud/ and the app/ modules it imports) and the
+// Downloads the Zeno release this Worker runs: the Worker source (cloud/ and the app/ modules it imports) and the
 // prebuilt web client, checked against the release's sha256sums. Runs on Cloudflare Workers Builds (Node + tar).
-// NOOP_VERSION picks a release tag (e.g. v1.0.10); the default is the latest release.
+// ZENO_VERSION picks a release tag (e.g. v1.0.10); the default is the latest release.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const REPO = process.env.NOOP_REPO ?? "huacnlee/noop";
-const OUT = "noop";
+const REPO = process.env.ZENO_REPO ?? "EggFine/Zeno";
+const OUT = "zeno";
 
 async function get(url) {
   const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(180_000) });
@@ -27,8 +27,8 @@ function untar(file, dir, strip = 0) {
   execFileSync("tar", ["-xzf", file, "-C", dir, ...(strip ? [`--strip-components=${strip}`] : [])], { stdio: "inherit" });
 }
 
-const tag = process.env.NOOP_VERSION || (await latestTag());
-console.log(`Noop ${tag}`);
+const tag = process.env.ZENO_VERSION || (await latestTag());
+console.log(`Zeno ${tag}`);
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
@@ -39,9 +39,9 @@ untar(src, OUT, 1);
 rmSync(src);
 if (!existsSync(join(OUT, "cloud", "src", "index.ts"))) throw new Error(`${tag} has no cloud/src/index.ts`);
 
-// the web client of the same release, verified like `noop cloud deploy` does (src/webclient.ts)
+// the web client of the same release, verified like `zeno cloud deploy` does (src/webclient.ts)
 const base = `https://github.com/${REPO}/releases/download/${tag}`;
-const ASSET = "noop-web.tar.gz";
+const ASSET = "zeno-web.tar.gz";
 const sums = await (await get(`${base}/sha256sums`)).text();
 const expected = sums.split("\n").map((l) => l.trim().split(/\s+\*?/)).find(([, name]) => name === ASSET)?.[0];
 if (!expected) throw new Error(`${ASSET} is not in the ${tag} release`);
@@ -50,7 +50,7 @@ const actual = createHash("sha256").update(bytes).digest("hex");
 if (actual !== expected) throw new Error(`${ASSET}: checksum ${actual}, expected ${expected}`);
 const web = join(OUT, "app", "dist", "web");
 writeFileSync(join(OUT, ASSET), bytes);
-untar(join(OUT, ASSET), join(web, "noop"));
+untar(join(OUT, ASSET), join(web, "zeno"));
 rmSync(join(OUT, ASSET));
-if (!existsSync(join(web, "noop", "index.html"))) throw new Error(`${ASSET}: not a web client`);
-console.log(`✓ Worker source and web client of Noop ${tag} are in ./${OUT}`);
+if (!existsSync(join(web, "zeno", "index.html"))) throw new Error(`${ASSET}: not a web client`);
+console.log(`✓ Worker source and web client of Zeno ${tag} are in ./${OUT}`);
